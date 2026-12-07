@@ -1,0 +1,119 @@
+{
+  "engine": "qd-int8",
+  "params": {
+    "ef": "64"
+  },
+  "load": {
+    "n": 12093,
+    "qps": 604.6,
+    "mean_ms": 11.12,
+    "p50_ms": 9.19,
+    "p95_ms": 22.32,
+    "p99_ms": 39.37,
+    "p99_ms_exact": 39.36832,
+    "conc": 8,
+    "errors": 8,
+    "error_sample": [
+      "client ready after the measurement window started",
+      "client ready after the measurement window started",
+      "client ready after the measurement window started"
+    ],
+    "littles_L": 6.72,
+    "server_cores": 1.86,
+    "throttled_pct": 0.0
+  },
+  "writes": {
+    "inserted": 995,
+    "customers_erased": 79,
+    "rows_erased": 265,
+    "target_inserts": 1000,
+    "target_erasures": 80,
+    "insert_lag": {
+      "p50_s": 0.092,
+      "p99_s": 3.264,
+      "max_s": 3.463,
+      "p99_s_exact": 3.2643661999999987
+    },
+    "erasure_lag": {
+      "p50_s": 0.102,
+      "p99_s": 3.067,
+      "max_s": 3.262,
+      "p99_s_exact": 3.0668057999999996
+    }
+  },
+  "ghost_hits": 0,
+  "recall_after_churn": 0.9509,
+  "recall_after_churn_exact": 0.9509000000000001,
+  "stats_before": {
+    "disk_mb": 402.0,
+    "live_rows": 95000,
+    "indexed": 95000,
+    "segments": 2,
+    "status": "green",
+    "mem_mb": 440.8
+  },
+  "stats_after": {
+    "disk_mb": 409.0,
+    "live_rows": 95730,
+    "indexed": 95000,
+    "segments": 2,
+    "status": "green",
+    "mem_mb": 446.9
+  },
+  "timeline_p99": [
+    {
+      "t_s": 0.0,
+      "n": 1454,
+      "qps": 290.8,
+      "mean_ms": 9.92,
+      "p50_ms": 8.09,
+      "p95_ms": 17.76,
+      "p99_ms": 39.55
+    },
+    {
+      "t_s": 5.0,
+      "n": 4216,
+      "qps": 843.2,
+      "mean_ms": 9.48,
+      "p50_ms": 8.41,
+      "p95_ms": 17.05,
+      "p99_ms": 25.84
+    },
+    {
+      "t_s": 10.0,
+      "n": 3418,
+      "qps": 683.6,
+      "mean_ms": 11.71,
+      "p50_ms": 9.44,
+      "p95_ms": 24.66,
+      "p99_ms": 45.47
+    },
+    {
+      "t_s": 15.0,
+      "n": 3005,
+      "qps": 601.0,
+      "mean_ms": 13.35,
+      "p50_ms": 11.22,
+      "p95_ms": 27.28,
+      "p99_ms": 47.8
+    }
+  ],
+  "build": {},
+  "maintenance": {
+    "maintenance": "optimizer (auto vacuum/merge)",
+    "maintenance_s": 0.01
+  },
+  "stats_after_maintenance": {
+    "disk_mb": 409.0,
+    "live_rows": 95730,
+    "indexed": 95000,
+    "segments": 2,
+    "status": "green",
+    "mem_mb": 444.7
+  },
+  "recall_after_maintenance": 0.9509,
+  "restore": {
+    "maintenance": "optimizer (auto vacuum/merge)",
+    "maintenance_s": 0.01
+  }
+}

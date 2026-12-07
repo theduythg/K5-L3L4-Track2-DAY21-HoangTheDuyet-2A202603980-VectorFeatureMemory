@@ -1,0 +1,11 @@
+ts,engine,build,params,conc,qps,mean_ms,p50_ms,p95_ms,p99_ms,littles_L,server_cores,throttled_pct,errors
+2026-12-07 21:26:30,pg-hnsw,"m=16,ef_construction=64",ef_search=40,1,0.0,nan,nan,nan,nan,nan,0.01,0.0,1
+2026-12-07 21:28:42,pg-hnsw,"m=16,ef_construction=64",ef_search=40,2,0.0,nan,nan,nan,nan,nan,0.0,0.0,2
+2026-12-07 21:45:27,pg-hnsw,"m=16,ef_construction=64",ef_search=40,1,9.5,107.34,96.68,240.23,314.25,1.02,0.95,0.0,0
+2026-12-07 21:46:06,pg-hnsw,"m=16,ef_construction=64",ef_search=40,1,97.4,10.27,6.29,31.23,79.72,1.0,0.81,0.0,0
+2026-12-07 21:46:20,pg-hnsw,"m=16,ef_construction=64",ef_search=40,2,502.9,4.03,3.37,6.01,32.0,2.03,1.21,0.0,0
+2026-12-07 21:46:33,pg-hnsw,"m=16,ef_construction=64",ef_search=40,4,1022.4,3.92,3.59,6.0,9.06,4.01,2.23,0.0,0
+2026-12-07 21:46:47,pg-hnsw,"m=16,ef_construction=64",ef_search=40,8,1341.9,5.96,5.25,10.86,16.28,8.0,3.48,0.0,0
+2026-12-07 21:47:00,pg-hnsw,"m=16,ef_construction=64",ef_search=40,16,1418.0,11.3,10.5,21.58,34.31,16.02,3.66,0.0,0
+2026-12-07 21:47:14,pg-hnsw,"m=16,ef_construction=64",ef_search=40,32,1337.8,23.97,23.19,49.1,85.07,32.07,3.63,0.0,0
+2026-12-07 21:47:27,pg-hnsw,"m=16,ef_construction=64",ef_search=40,64,1383.4,46.48,47.23,96.54,163.91,64.3,3.07,0.0,0
