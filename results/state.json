@@ -13,24 +13,5 @@
       "mem_mb": 512.9
     },
     "ts": "2026-12-07 21:54:26"
-  },
-  "pg": {
-    "engine": "pg-hnsw",
-    "build": {
-      "m": "16",
-      "ef_construction": "64"
-    },
-    "metrics": {
-      "load_s": 0.0,
-      "build_s": 105.3,
-      "plan_uses_index": true,
-      "table_mb": 385.8,
-      "index_mb": 371.1,
-      "live_rows": 94270,
-      "dead_rows": 1990,
-      "mem_mb": 1010.0
-    },
-    "ts": "2026-12-07 23:42:46",
-    "dirty": true
   }
 }

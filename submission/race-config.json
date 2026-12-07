@@ -1,1 +1,1 @@
-{"team": "", "engine": "", "opt": "", "set": ""}
+{"team": "2A202603980", "engine": "pg-hnsw", "opt": "m=16,ef_construction=64", "set": "ef_search=30"}
