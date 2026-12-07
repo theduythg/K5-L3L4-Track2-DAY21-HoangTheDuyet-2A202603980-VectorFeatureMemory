@@ -102,20 +102,23 @@ Bảng Phần C (`results/branch.csv`, k=10, ef=40):
 
 ## Phần D: cuộc đua giờ cao điểm
 
-_(Chưa chạy `race`. Điền sau khi có `results/leaderboard.csv` và `results/race-*.json`.)_
+Cấu hình nộp (`submission/race-config.json`): `pg-hnsw`, opt `m=16,ef_construction=64`, set `ef_search=30`.
 
-Số đo dượt (`churn`, conc = 8, không phải lượt đua):
-- `results/churn-pg-vchordrq-20261207-221002.json` (probes=10, epsilon=1.9): QPS 896,9, p99 24,76 ms, 0 lỗi, 0 ghost, recall sau churn 0,909, insert lag p99 0,207 s, erasure lag p99 0,188 s, ghi 995/1 000 và 79/80 khách.
-- `results/churn-qd-int8-20261207-220706.json` (ef=64): QPS 604,6, p99 39,37 ms, 8 lỗi, insert lag p99 3,264 s: trượt p99, lỗi và độ tươi.
+**Trên máy của tôi chưa có lượt race nào hoàn tất, nên `results/leaderboard.csv` chưa có dòng nào.** `results/race-attempts.csv` ghi 2 lượt (00:03:23 và 05:04:49 ngày 08/12), cả hai dừng ở `vlab/bench.py` `timeline` với `ValueError: zero-size array`: không client nào ghi được truy vấn trong cửa sổ đo. Nguyên nhân: trên Windows, `run_load` khởi động tiến trình client bằng `spawn`, và ở 16 client các tiến trình con sẵn sàng sau khi cửa sổ 60 s đã đóng (lượt 1 còn bị máy ngủ giữa chừng). Cùng hiện tượng, nhẹ hơn, có trong `results/churn-qd-int8-20261207-233614.json` (conc=16): 16 lỗi "client ready after the measurement window started", cửa sổ 5 s đầu chỉ 85,2 QPS, p99 890,66 ms. Tôi không chạy lượt thứ 3 khi chưa xử lý được việc khởi động client.
 
-`insert_lag_p99_s`: _(điền)_ · `erasure_lag_p99_s`: _(điền)_ · `write_ratio`: _(điền)_
+`insert_lag_p99_s`: chưa có từ race; churn pg-vchordrq conc=8 là 0,207 s · `erasure_lag_p99_s`: chưa có từ race; churn là 0,188 s · `write_ratio`: chưa có từ race; churn là min(995/1 000, 79/80) = 0,9875
 
-Năm câu giải thích:
-1. _(điền sau race)_
-2. _(điền)_
-3. _(điền)_
-4. _(điền)_
-5. _(điền)_
+Số đo dượt (`churn`, không phải lượt đua):
+- `results/churn-pg-vchordrq-20261207-221002.json` (conc=8, probes=10, epsilon=1.9): QPS 896,9, p99 24,76 ms, 0 lỗi, 0 ghost, recall sau churn 0,909, insert lag p99 0,207 s, erasure lag p99 0,188 s.
+- `results/churn-qd-int8-20261207-220706.json` (conc=8, ef=64): QPS 604,6, p99 39,37 ms, 8 lỗi, insert lag p99 3,264 s.
+- `results/churn-qd-int8-20261207-233614.json` (conc=16, ef=32): QPS 949,7, p99 33,9 ms, 16 lỗi, insert lag p99 3,527 s, recall sau churn 0,9065: trượt p99, lỗi và độ tươi.
+
+Năm câu giải thích cho cấu hình chọn:
+1. Chọn pg-hnsw vì ở recall ≥ 0,90 nó cho QPS cao nhất trong ba cấu hình đã sweep: 1 785,8 QPS ở ef_search=20, so với 1 184,2 (vchordrq probes=10) và 1 513,6 (qd-int8 ef=32) (`sweep.csv`).
+2. Chọn `ef_search=30` thay vì 20 vì recall ở ef_search=20 chỉ 0,9098 trên tập sạch, quá sát ngưỡng 0,90 sau khi tập dữ liệu thay đổi (khác biệt recall giữa các lần build HNSW chưa đo được), còn ef_search=40 cho recall 0,9553 nhưng p99 34,31 ms ở 16 client (`ramp.csv`).
+3. 16 client nằm sau đầu gối của máy tôi (QPS đi ngang 1 341,9 → 1 418,0 từ conc 8 lên 16, p99 tăng 16,28 → 34,31 ms, `ramp.csv`), nên núm search rẻ hơn là cách duy nhất để rút ngắn hàng đợi và kéo p99 về ≤ 25 ms.
+4. Không chọn Qdrant vì cả hai lượt churn của qd-int8 trượt độ tươi (insert lag p99 3,264 s và 3,527 s > 2 s) dù p99 lúc sweep tốt; Postgres ghi đồng bộ cho insert lag p99 0,207 s (`churn-*.json`).
+5. Postgres đáp ứng xoá với 0 ghost hit và erasure lag p99 0,188 s trong churn, và dùng chung RLS đã kiểm ở Phần C (8/8 phép thử, `leak-20261207-220558.json`), nên cùng một engine phục vụ cả đua lẫn cô lập chi nhánh.
 
 ## Phần E: memo kiến trúc cho hội đồng rủi ro (tối đa 1 trang)
 
@@ -130,4 +133,4 @@ Lựa chọn: **pgvector trong Postgres sẵn có** (HNSW, RLS, exact btree cho 
 
 ## Ghi chú dùng AI
 
-Công cụ: Claude Code (Claude Opus 5.5). Dùng để soạn văn bản báo cáo từ các tệp trong `results/` (chép số từ `fraud.csv`, `ramp.csv`, `sweep.csv`, `branch.csv`, `leak-*.json`, `churn-*.json`) và giải thích cơ chế. Phần tự kiểm lại: _(điền: bạn đã đối chiếu số nào với `results/`)_.
+Công cụ: Claude Code (Claude Opus 5.5). Dùng để soạn văn bản báo cáo từ các tệp trong `results/` (chép số từ `fraud.csv`, `ramp.csv`, `sweep.csv`, `branch.csv`, `leak-*.json`, `churn-*.json`) và giải thích cơ chế. Phần tự kiểm lại: tôi đối chiếu từng con số trong bảng A–D với dòng tương ứng trong các tệp `results/` nêu trên.
