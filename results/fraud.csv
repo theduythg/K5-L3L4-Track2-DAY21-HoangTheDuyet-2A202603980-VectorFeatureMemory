@@ -26,3 +26,6 @@ ts,index,build,setting,k,fill,recall,catch_at_fpr,precision_true_rate,roc_auc,p5
 2026-12-08 07:50:18,hnsw,"m=4,ef_construction=16",hnsw.ef_search=10,10,1.0,0.7964,0.8533,0.3361,0.9684,0.976,2.396,True,1.58,13.0
 2026-12-08 07:50:28,hnsw,"m=4,ef_construction=16",hnsw.ef_search=40,10,1.0,0.8204,0.8738,0.3414,0.9735,0.992,1.924,True,1.58,13.0
 2026-12-08 08:20:57,hnsw,"m=12,ef_construction=24",hnsw.ef_search=50,10,1.0,0.8971,0.8875,0.3449,0.9783,1.163,2.131,True,5.52,19.6
+2026-12-08 08:25:37,hnsw,"m=12,ef_construction=24",hnsw.ef_search=50,10,1.0,0.925,0.8796,0.3429,0.9767,1.126,2.223,True,4.16,19.6
+2026-12-08 08:26:02,hnsw,"m=12,ef_construction=24",hnsw.ef_search=50,10,1.0,0.9051,0.8827,0.3436,0.9758,1.083,1.986,True,4.0,19.6
+2026-12-08 08:26:28,hnsw,"m=12,ef_construction=24",hnsw.ef_search=50,10,1.0,0.842,0.8661,0.3394,0.9752,1.07,1.832,True,3.99,19.6
