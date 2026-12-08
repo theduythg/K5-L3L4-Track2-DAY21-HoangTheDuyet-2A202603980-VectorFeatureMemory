@@ -2,7 +2,7 @@
 
 Họ tên: Hoàng Thế Duyệt · MSSV: 2A202603980 · Mã học viên (`--team`): 2A202603980
 
-Máy đo: laptop Lenovo, số lõi 8 (pg ghim lõi 0–3, qdrant lõi 4–7, mỗi engine 3 GB RAM), hệ điều hành Windows 11 Home, compose dùng: `compose.yaml`
+Máy đo: laptop Lenovo, CPU AMD Ryzen 5 7235HS, 4 lõi vật lý / 8 luồng (`compose.yaml` ghim pg vào luồng 0–3, qdrant vào 4–7, mỗi engine 3 GB RAM), RAM 11,7 GB, hệ điều hành Windows 11 Home (B1b faiss chạy trong WSL Ubuntu), compose dùng: `compose.yaml`
 
 Quy ước: mọi con số lấy từ `results/`, ghi tệp và dòng/tham số sau mỗi số.
 
@@ -99,7 +99,7 @@ Bảng Phần C (`results/branch.csv`, k=10, ef=40):
 | 95 (0,2%) | rls-iterative | 1,0 | 1,0 | 10,838 | 0 | btree bitmap + sort |
 | 95 (0,2%) | qdrant | 1,0 | 1,0 | 21,131 | 0 | payload-index scan (exact), 358 điểm |
 
-- **C1.** Fill kỳ vọng = ef_search × tỉ lệ / k: chi nhánh 1: 40 × 0,0978 / 10 = 0,39, đo 0,387; chi nhánh 18: 40 × 0,0104 / 10 = 0,042, đo 0,046. Khớp. Chi nhánh 95 planner bỏ HNSW nên fill 1,0. Giao dịch viên chi nhánh 1% thấy trung bình 0,46 trên 10 giao dịch tương tự, phần lớn màn hình trống. Kiểm thử "0 dòng lạ" vẫn đạt (`foreign_rows` = 0 mọi dòng) vì trả về rỗng cũng là 0 dòng lạ: phải kiểm thêm fill và recall.
+- **C1.** Fill kỳ vọng = ef_search × tỉ lệ / k: chi nhánh 1: 40 × 0,0978 / 10 = 0,39, đo 0,387; chi nhánh 18: 40 × 0,0104 / 10 = 0,042, đo 0,046. Khớp. `rls` cho đúng cùng fill với `post-filter` (0,387 và 0,046) vì RLS cũng chỉ là một điều kiện lọc áp sau khi HNSW đã trả `ef_search` ứng viên; khác biệt duy nhất là p99 cao hơn (11,048 so với 3,193 ms ở chi nhánh 10%) do chi phí `SET LOCAL ROLE` và `set_config` mỗi truy vấn. Chi nhánh 95 planner bỏ HNSW nên fill 1,0. Giao dịch viên chi nhánh 1% thấy trung bình 0,46 trên 10 giao dịch tương tự, phần lớn màn hình trống. Kiểm thử "0 dòng lạ" vẫn đạt (`foreign_rows` = 0 mọi dòng) vì trả về rỗng cũng là 0 dòng lạ: phải kiểm thêm fill và recall.
 - **C2.** Chi nhánh nhỏ nhất (0,2%, 358 dòng): planner chọn `btree bitmap + sort`, tức exact trên tập con, nên recall 1,0. Ở chi nhánh 10%, exact-btree tốn p99 19,983 ms (p50 13,994) so với 4,068 ms của iterative-strict, gần hết ngân sách 25 ms. Luật: chi nhánh ≤ ~1–2% (vài nghìn dòng) dùng exact btree (chi nhánh 1%: 6,57 ms, recall 1,0); lớn hơn dùng HNSW với `iterative_scan`.
 - **C3.** strict giữ đúng thứ tự khoảng cách, relaxed cho phép trả lệch thứ tự để quét tiếp nhanh hơn: chi nhánh 1% strict recall 0,9167 / p99 28,886 ms, relaxed 0,948 / 11,755 ms. Relaxed phải sắp xếp lại bên ngoài (CTE `MATERIALIZED` + `ORDER BY`) vì kết quả có thể không theo thứ tự khoảng cách; quên thì top-k sai thứ tự và `LIMIT` cắt mất hàng xóm gần hơn.
 - **C4.** Kết quả `leak` (`results/leak-20261207-220558.json`), cả 8 đều `pass`:
@@ -143,7 +143,7 @@ Các lượt dượt ở 16 client (`churn --conc 16`) dẫn tới cấu hình c
 Năm câu giải thích:
 1. 16 client nằm sau đầu gối của máy tôi (`ramp.csv`: QPS đi ngang 1 341,9 → 1 418,0 từ conc 8 lên 16, p99 tăng 16,28 → 34,31 ms ở ef_search=40), nên Postgres luôn bão hoà 4 lõi trong closed loop. Ghi phải xếp hàng cùng đọc, và chính chi phí mỗi lần chèn quyết định độ tươi.
 2. HNSW `m=16,ef_construction=64` đọc đủ nhanh (p99 20–23 ms) nhưng trượt độ tươi (insert lag p99 21–30 s) vì mỗi lần chèn phải dò đồ thị với `ef_construction=64` trong lúc CPU đã bão hoà. Hạ xuống `ef_construction=32` giảm lag còn 6,35 s, và `m=12,ef_construction=24` còn 0,21 s.
-3. Không chọn VectorChord dù ghi rất rẻ (lag 0,126 s): ở cùng recall ~0,90 nó chậm hơn HNSW (`sweep.csv`: 1 184,2 so với 1 785,8 QPS ở 8 client), và ở 16 client p99 là 29,99 ms > 25 ms. Không chọn Qdrant vì cả hai lượt churn trượt độ tươi (3,264 s và 3,527 s).
+3. Không chọn VectorChord dù ghi rất rẻ (lag 0,126 s): ở cùng recall ~0,90 nó chậm hơn HNSW (`sweep.csv`: 1 184,2 so với 1 785,8 QPS ở 8 client), và ở 16 client p99 là 29,99 ms > 25 ms. Không chọn Qdrant vì cả hai lượt churn trượt độ tươi (3,264 s và 3,527 s), và Postgres cho dùng chung RLS đã đạt 8/8 phép thử rò rỉ ở C4 cùng exact btree cho chi nhánh nhỏ (C2: p99 6,57 ms, recall 1,0 ở chi nhánh 1%).
 4. `m` nhỏ làm đồ thị thưa và recall giảm, giống B3b (m=4 làm recall giảm ~0,15 qua 3 lần build trong `fraud.csv`), và recall là điều kiện của cuộc đua: m=8 chỉ đạt recall 0,81–0,86. m=12 là điểm vừa đủ cạnh để recall vượt 0,90 mà vẫn chèn rẻ.
 5. Chọn `ef_search=50` để có biên ở cả hai phía: recall 0,9245 (biên 0,024, lớn hơn mức 0,9047 sát ngưỡng của ef_search=40) và p99 22,32 ms khi dượt, 23,79 ms khi đua (ef_search=60 chỉ còn biên 1,7 ms). Theo B2, QPS dao động ~9% giữa các lần chạy, nên giảng viên chạy lại có thể khác vài trăm QPS nhưng vẫn nên đạt SLO.
 
@@ -160,4 +160,4 @@ Năm câu giải thích:
 
 ## Ghi chú dùng AI
 
-Công cụ: Claude Code (Claude Opus 5.5). Dùng để soạn văn bản báo cáo từ các tệp trong `results/` (chép số từ `fraud.csv`, `ramp.csv`, `sweep.csv`, `branch.csv`, `leak-*.json`, `churn-*.json`) và giải thích cơ chế. Phần tự kiểm lại: mọi con số trong báo cáo được đối chiếu với các tệp `results/` nêu trên (các số còn lại là phép tính trực tiếp từ chúng hoặc hằng số của đề); chẩn đoán lỗi kết nối ở Phần D cũng được AI hỗ trợ.
+Công cụ: Claude Code (Claude Opus 5.5). AI được dùng để: (1) chạy các lệnh `lab.py` từ Phần D trở đi (churn, race, các lần lặp B3b, đo catch của cấu hình chọn, pg-halfvec, B1b trong WSL); (2) chẩn đoán lỗi kết nối IPv6 làm hỏng 2 lượt race đầu và đề xuất `PGHOSTADDR`; (3) đề xuất cấu hình đua dựa trên các lượt churn; (4) soạn văn bản báo cáo từ các tệp trong `results/` (`fraud.csv`, `ramp.csv`, `sweep.csv`, `branch.csv`, `leak-*.json`, `churn-*.json`, `race-*.json`) và giải thích cơ chế. Phần tự kiểm lại: mọi con số trong báo cáo được đối chiếu với các tệp `results/` nêu trên (các số còn lại là phép tính trực tiếp từ chúng hoặc hằng số của đề); chẩn đoán lỗi kết nối ở Phần D cũng được AI hỗ trợ.
