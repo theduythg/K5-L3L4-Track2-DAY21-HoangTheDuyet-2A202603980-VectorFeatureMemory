@@ -106,7 +106,7 @@ Dòng leaderboard tốt nhất (`results/leaderboard.csv`, ts 2026-12-08 06:05:0
 
 `insert_lag_p99_s`: 0,212 · `erasure_lag_p99_s`: 0,199 · `write_ratio`: 0,996
 
-Ghi chú về lượt đua: `results/race-attempts.csv` có 3 lượt. Lượt 1 (00:03:23) và lượt 2 (05:04:49), cấu hình `m=16,ef_construction=64`, `ef_search=30`, đều dừng ở `vlab/bench.py` `timeline` (`ValueError: zero-size array`) vì không client nào ghi được truy vấn. Nguyên nhân tôi tìm ra sau đó: `localhost` phân giải ra `::1` trước, đường IPv6 qua Docker Desktop bị treo sau khi laptop ngủ, mỗi kết nối psycopg mất 130–200 s (so với 0,02 s qua `127.0.0.1`), nên client sẵn sàng sau khi cửa sổ đo đóng. Tôi sửa bằng biến môi trường `PGHOSTADDR=127.0.0.1` (libpq bỏ bước phân giải tên), không sửa tệp frozen nào; biến này chỉ ảnh hưởng lúc mở kết nối, không ảnh hưởng truy vấn được đo. Lượt 3 là lượt hợp lệ duy nhất.
+Ghi chú về lượt đua: `results/race-attempts.csv` có 3 lượt. Lượt 1 (00:03:23) và lượt 2 (05:04:49), cấu hình `m=16,ef_construction=64`, `ef_search=30`, đều dừng ở `vlab/bench.py` `timeline` (`ValueError: zero-size array`) vì không client nào ghi được truy vấn. Nguyên nhân tôi tìm ra sau đó: `localhost` phân giải ra `::1` trước, đường IPv6 qua Docker Desktop bị treo sau khi laptop ngủ, mỗi kết nối psycopg treo nhiều phút rồi mới lùi về IPv4, trong khi kết nối thẳng `127.0.0.1` gần như tức thời (kiểm bằng script chẩn đoán ngoài `lab.py`, không phải số đo của lab), nên client sẵn sàng sau khi cửa sổ đo đóng. Tôi sửa bằng biến môi trường `PGHOSTADDR=127.0.0.1` (libpq bỏ bước phân giải tên), không sửa tệp frozen nào; biến này chỉ ảnh hưởng lúc mở kết nối, không ảnh hưởng truy vấn được đo. Lượt 3 là lượt hợp lệ duy nhất.
 
 Các lượt dượt ở 16 client (`churn --conc 16`) dẫn tới cấu hình chọn:
 
@@ -142,4 +142,4 @@ Lựa chọn: **pgvector trong Postgres sẵn có** (HNSW, RLS, exact btree cho 
 
 ## Ghi chú dùng AI
 
-Công cụ: Claude Code (Claude Opus 5.5). Dùng để soạn văn bản báo cáo từ các tệp trong `results/` (chép số từ `fraud.csv`, `ramp.csv`, `sweep.csv`, `branch.csv`, `leak-*.json`, `churn-*.json`) và giải thích cơ chế. Phần tự kiểm lại: tôi đối chiếu từng con số trong bảng A–D với dòng tương ứng trong các tệp `results/` nêu trên.
+Công cụ: Claude Code (Claude Opus 5.5). Dùng để soạn văn bản báo cáo từ các tệp trong `results/` (chép số từ `fraud.csv`, `ramp.csv`, `sweep.csv`, `branch.csv`, `leak-*.json`, `churn-*.json`) và giải thích cơ chế. Phần tự kiểm lại: mọi con số trong báo cáo được đối chiếu với các tệp `results/` nêu trên (các số còn lại là phép tính trực tiếp từ chúng hoặc hằng số của đề); chẩn đoán lỗi kết nối ở Phần D cũng được AI hỗ trợ.
